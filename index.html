@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-512.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>文游 手机版</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0d1117;
+    color: #c9d1d9;
+    font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", "Helvetica Neue", "Arial", sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    padding: 20px 24px;
+    border-bottom: 1px solid #21262d;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  header h1 { font-size: 20px; letter-spacing: 2px; color: #e6edf3; }
+  header .sub { font-size: 12px; color: #8b949e; margin-top: 2px; }
+  .btn {
+    background: #21262d;
+    color: #c9d1d9;
+    border: 1px solid #30363d;
+    border-radius: 6px;
+    padding: 8px 14px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: background .2s;
+  }
+  .btn:hover { background: #30363d; }
+  .btn.primary { background: #1f6feb; border-color: #1f6feb; color: #fff; }
+  .btn.primary:hover { background: #388bfd; }
+  main { flex: 1; max-width: 860px; margin: 0 auto; width: 100%; padding: 24px; }
+  .story-text {
+    font-size: 17px;
+    line-height: 1.9;
+    color: #e6edf3;
+    white-space: pre-wrap;
+    min-height: 120px;
+  }
+  .story-text .para { margin-bottom: 12px; }
+  .story-text .dialogue {
+    color: #79c0ff;
+    padding-left: 10px;
+    margin: 4px 0;
+    border-left: 3px solid #1f6feb;
+  }
+  .story-text .line { margin: 2px 0; }
+  .story-text .dlg-inline { color: #79c0ff; }
+  .choices { margin-top: 32px; }
+  .choice {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    color: #c9d1d9;
+    padding: 12px 16px;
+    font-size: 15px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: border-color .2s, background .2s;
+    font-family: inherit;
+  }
+  .choice:hover { border-color: #1f6feb; background: #1f2430; }
+  .status { color: #8b949e; font-size: 13px; margin-top: 16px; text-align: center; }
+  .hidden { display: none; }
+  .card {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 10px;
+    padding: 28px;
+    max-width: 640px;
+    margin: 10vh auto 0;
+  }
+  label { display: block; font-size: 14px; color: #8b949e; margin-bottom: 6px; }
+  textarea, input[type="text"], input[type="password"] {
+    width: 100%;
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 6px;
+    color: #e6edf3;
+    padding: 10px 12px;
+    font-size: 15px;
+    font-family: inherit;
+    margin-bottom: 16px;
+  }
+  textarea { resize: vertical; min-height: 80px; }
+  #inpWorld { min-height: 180px; font-size: 15px; }
+  h2 { color: #e6edf3; font-size: 18px; margin-bottom: 18px; }
+  .toolbar { display: flex; gap: 8px; }
+  .saves-list { margin-top: 12px; }
+  .save-item {
+    background: #21262d;
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin-bottom: 6px;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .save-item:hover { background: #30363d; }
+  .save-item.selected { background: #1f6feb; border-color: #1f6feb; color: #fff; }
+  .mem-tag {
+    display: inline-block;
+    background: #1f2430;
+    border: 1px solid #30363d;
+    color: #8b949e;
+    font-size: 11px;
+    border-radius: 4px;
+    padding: 2px 8px;
+    margin: 2px 4px 2px 0;
+  }
+  .loading::after {
+    content: "…";
+    animation: dots 1.2s steps(4, end) infinite;
+  }
+  @keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+  .people-card {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    cursor: pointer;
+  }
+  .people-card:hover { border-color: #58a6ff; }
+  .people-head { font-size: 14px; color: #58a6ff; }
+  .people-info { font-size: 12.5px; color: #a8b3bf; margin-top: 6px; line-height: 1.75; word-break: break-word; }
+  .people-info p { margin: 3px 0; padding-left: 10px; position: relative; }
+  .people-info p::before { content: "·"; position: absolute; left: 0; color: #58a6ff; }
+  .msg-app {
+    border: 1px solid #30363d;
+    border-radius: 10px;
+    background: #161b22;
+    padding: 10px 12px;
+    margin: 8px 0;
+    max-width: 440px;
+  }
+  .msg-app-title { font-size: 12px; color: #8b949e; margin-bottom: 8px; text-align: center; }
+  .msg-row { display: flex; margin: 6px 0; }
+  .msg-row.mine { justify-content: flex-end; }
+  .msg-bubble {
+    max-width: 78%;
+    padding: 7px 11px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #e6edf3;
+    white-space: pre-wrap;
+  }
+  .msg-row.their .msg-bubble { background: #21262d; border-top-left-radius: 3px; }
+  .msg-row.mine .msg-bubble { background: #1f6feb; border-top-right-radius: 3px; }
+  .msg-sender { font-size: 11px; color: #8b949e; margin-bottom: 2px; }
+  .msg-row.mine .msg-sender { text-align: right; }
+  @media (max-width: 600px) {
+    header { padding: 12px 14px; flex-wrap: wrap; }
+    header h1 { font-size: 17px; }
+    main { padding: 14px; max-width: 100%; }
+    .toolbar { flex-wrap: wrap; gap: 6px; margin-top: 8px; width: 100%; }
+    .toolbar .btn { flex: 1 1 30%; padding: 8px 4px; }
+    .story-text { font-size: 16px; line-height: 1.85; }
+    #gameView > div { flex-direction: column; }
+    #peopleSide { width: 100% !important; position: static !important; margin-top: 18px; border-top: 1px solid #21262d; padding-top: 14px; }
+    .card { max-width: 100%; padding: 18px; margin: 0; border-radius: 0; border-left: none; border-right: none; min-height: 100vh; }
+    .msg-app { max-width: 100%; }
+  }
+  html, body { overscroll-behavior: none; }
+  .update-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 9999; background: #1f6feb; color: #fff; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; }
+  .update-bar.hidden { display: none; }
+</style>
+</head>
+<body>
+<div id="updateBar" class="update-bar hidden">
+  <span>已发现新版本，点一下刷新即可更新</span>
+  <button class="btn" id="btnReload" style="background:#fff;color:#1f6feb;border:none;flex-shrink:0;">刷新</button>
+</div>
+<header>
+  <div>
+    <h1>文 游</h1>
+    <div class="sub">AI 文字冒险 · DeepSeek</div>
+  </div>
+  <div class="toolbar" id="toolbar">
+    <button class="btn primary hidden" id="btnInstall">安装</button>
+    <button class="btn" id="btnNewGame">新故事</button>
+    <button class="btn" id="btnSave">存档</button>
+    <button class="btn" id="btnMenu">读取</button>
+    <button class="btn" id="btnChars">角色</button>
+    <button class="btn" id="btnReview">剧情</button>
+    <button class="btn" id="btnHistory">历史</button>
+    <button class="btn" id="btnCharCard">男主档案</button>
+    <button class="btn" id="btnSettings">设置</button>
+  </div>
+</header>
+
+<main id="gameView" class="hidden">
+  <div style="display:flex; gap:20px; align-items:flex-start;">
+    <div style="flex:1; min-width:0;">
+      <div id="locLine" class="hidden" style="border-bottom:1px solid #21262d; padding-bottom:12px; margin-bottom:16px; font-size:15px; color:#58a6ff;"></div>
+      <div class="story-text" id="storyText"></div>
+      <div style="margin-top:14px;" id="rewriteRow" class="hidden">
+        <button class="btn" id="btnRewrite" style="width:100%; color:#f0883e; border-color:#f0883e;">↻ 不满意，重写本章</button>
+      </div>
+      <div id="unlockNote" class="hidden" style="margin-top:12px; text-align:center; color:#f0883e; font-size:13px;"></div>
+      <div class="choices" id="choicesBox"></div>
+      <div id="godBox" class="hidden" style="margin-top:20px; border-top:1px solid #21262d; padding-top:16px;">
+        <div style="font-size:13px; color:#e6edf3; font-weight:bold; margin-bottom:4px;">金手指 · 当场调控剧情</div>
+        <div style="font-size:12px; color:#8b949e; margin-bottom:8px;">直接写下你想让之后剧情怎么走（加快节奏 / 推进到某情节 / 让谁出场 / 感情里程碑……）。提交后立即生效，之后的每一段都遵守，直到你换一条新指令。</div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+          <button class="btn god-preset" data-preset="love">推进感情</button>
+          <button class="btn god-preset" data-preset="plot">推进剧情</button>
+          <button class="btn god-preset" data-preset="time">快进时间</button>
+          <button class="btn god-preset" data-preset="event">随机事件</button>
+        </div>
+        <textarea id="inpGod" placeholder="例如：节奏加快，跳过日常，直接推进到三天后；或者：让陆沉川在这里出场，跟我产生一场意外的交集……" style="min-height:64px; font-size:14px;"></textarea>
+        <div style="display:flex; gap:8px;">
+          <button class="btn primary" id="btnGodSet">应用指令</button>
+          <button class="btn" id="btnGodClear">清空</button>
+        </div>
+        <div class="status" id="godStatus" style="margin-top:8px; text-align:left;"></div>
+      </div>
+      <div id="customBox" class="hidden" style="margin-top:20px;">
+        <div style="font-size:13px; color:#8b949e; margin-bottom:8px;">没有满意的选项？自己输入下一步行动：</div>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="inpCustom" placeholder="例如：我转身去敲那扇门" style="flex:1; background:#0d1117; border:1px solid #30363d; border-radius:6px; color:#e6edf3; padding:10px 12px; font-size:14px;">
+          <button class="btn primary" id="btnCustomGo">执行</button>
+        </div>
+      </div>
+      <div class="status hidden" id="statusLine"></div>
+    </div>
+    <aside id="peopleSide" class="hidden" style="width:260px; flex-shrink:0; position:sticky; top:20px; overflow-wrap:break-word;">
+      <div style="font-size:14px; color:#e6edf3; font-weight:bold; margin-bottom:10px;">人物档案</div>
+      <div class="saves-list" id="peopleSideList"></div>
+    </aside>
+  </div>
+</main>
+
+<div id="setupCard" class="card hidden">
+  <h2>开始新的冒险</h2>
+  <label>主角（选一个角色卡当主角，不选则无名者）</label>
+  <select id="inpMainChar" style="width:100%; background:#0d1117; border:1px solid #30363d; border-radius:6px; color:#e6edf3; padding:10px 12px; font-size:15px; margin-bottom:16px;">
+    <option value="">无名者（不指定）</option>
+  </select>
+  <label>故事类型</label>
+  <select id="inpType" style="width:100%; background:#0d1117; border:1px solid #30363d; border-radius:6px; color:#e6edf3; padding:10px 12px; font-size:15px; margin-bottom:16px;">
+    <option value="">默认（自由发挥）</option>
+    <option value="现代都市">现代都市</option>
+    <option value="玄幻">玄幻</option>
+    <option value="仙侠">仙侠</option>
+    <option value="古风">古风</option>
+    <option value="科幻">科幻</option>
+    <option value="末世">末世</option>
+    <option value="悬疑">悬疑</option>
+    <option value="奇幻">奇幻</option>
+    <option value="宫斗">宫斗</option>
+    <option value="竞技">竞技</option>
+  </select>
+  <label>故事设定 / 内容规则（自由填写：感情线、尺度、风格等）</label>
+  <textarea id="inpSetting" placeholder="例如：1V2，感情戏为主，带成人轻剧情，结局多支线"></textarea>
+  <label>读取设定预设</label>
+  <div style="display:flex; gap:8px;">
+    <select id="inpPreset" style="flex:1; background:#0d1117; border:1px solid #30363d; border-radius:6px; color:#e6edf3; padding:9px 12px; font-size:14px;">
+      <option value="">（无）</option>
+    </select>
+    <button class="btn" id="btnLoadPreset">套用</button>
+    <button class="btn" id="btnSavePreset">存为预设</button>
+    <button class="btn" id="btnDelPreset">删除</button>
+  </div>
+  <label>神秘男主（攻略盲盒，性格逐渐解锁，支持多男主 1VN）</label>
+  <div style="display:flex; gap:8px; margin-bottom:8px;">
+    <select id="inpMysteryCount" style="flex:1; background:#0d1117; border:1px solid #30363d; border-radius:6px; color:#e6edf3; padding:10px 12px; font-size:15px;">
+      <option value="0">不抽神秘男主</option>
+      <option value="2" selected>抽 2 位神秘男主</option>
+      <option value="3">抽 3 位神秘男主</option>
+      <option value="4">抽 4 位神秘男主</option>
+      <option value="5">抽 5 位神秘男主</option>
+      <option value="6">抽 6 位神秘男主</option>
+      <option value="7">抽 7 位神秘男主</option>
+    </select>
+    <button class="btn" id="btnDrawMystery">抽</button>
+  </div>
+  <input type="text" id="inpMystery" readonly placeholder="尚未抽取" style="width:100%; background:#0d1117; border:1px solid #30363d; border-radius:6px; color:#e6edf3; padding:10px 12px; font-size:15px; margin-bottom:16px;">
+  <label>世界观 / 故事背景预设</label>
+  <div style="display:flex; gap:8px;">
+    <select id="inpWorldPreset" style="flex:1; background:#0d1117; border:1px solid #30363d; border-radius:6px; color:#e6edf3; padding:9px 12px; font-size:14px;">
+      <option value="">（无）</option>
+    </select>
+    <button class="btn" id="btnLoadWorldPreset">套用</button>
+    <button class="btn" id="btnSaveWorldPreset">存为世界观预设</button>
+    <button class="btn" id="btnDelWorldPreset">删除</button>
+  </div>
+  <label>世界观 / 故事背景（越具体越好）</label>
+  <textarea id="inpWorld" placeholder="例如：2099 年的赛博都市，AI 统治人类，你是地下反抗军的一名黑客……"></textarea>
+  <label>带入登场角色（可多选）</label>
+  <div id="inpChars" class="saves-list"></div>
+  <button class="btn primary" id="btnStart">开 始</button>
+</div>
+
+<div id="charsCard" class="card hidden">
+  <h2>角色卡</h2>
+  <div class="saves-list" id="charsList"></div>
+  <div style="margin-top:14px; display:flex; gap:8px;">
+    <button class="btn primary" id="btnNewChar">新建角色</button>
+    <button class="btn" id="btnBackChars">返回</button>
+  </div>
+</div>
+
+<div id="charEditCard" class="card hidden">
+  <h2 id="charEditTitle">新建角色</h2>
+  <div style="border:1px dashed #30363d; border-radius:8px; padding:12px; margin-bottom:16px;">
+    <label>从小说导入人设（可选）</label>
+    <input type="text" id="ceWork" placeholder="作品名，例如：斗破苍穹">
+    <input type="text" id="ceCharName" placeholder="角色名，例如：萧炎">
+    <button class="btn" id="btnGenChar" style="margin-bottom:0;">AI 自动生成</button>
+  </div>
+  <label>名字</label>
+  <input type="text" id="ceName" placeholder="例如：苏晚">
+  <label>性别 / 身份定位</label>
+  <select id="ceRole" style="width:100%; background:#0d1117; border:1px solid #30363d; border-radius:6px; color:#e6edf3; padding:10px 12px; font-size:15px; margin-bottom:16px;">
+    <option value="主角">主角（男主）</option>
+    <option value="女主">女主</option>
+    <option value="配角">配角</option>
+    <option value="反派">反派</option>
+    <option value="其他">其他</option>
+  </select>
+  <label>外貌 / 身份</label>
+  <textarea id="ceLook" placeholder="例如：黑长发，冷淡的银眸，是城中闻名的赏金猎人"></textarea>
+  <label>性格</label>
+  <textarea id="cePersonality" placeholder="例如：外冷内热，嘴上刻薄，其实很护短"></textarea>
+  <label>背景故事</label>
+  <textarea id="ceBackstory" placeholder="例如：曾是军中狙击手，因某次任务被抛弃后隐姓埋名"></textarea>
+  <label>说话风格</label>
+  <textarea id="ceSpeak" placeholder="例如：简短、冷静，很少说多余的话"></textarea>
+  <div style="display:flex; gap:8px; margin-top:6px;">
+    <button class="btn primary" id="btnSaveChar">保存</button>
+    <button class="btn" id="btnBackCharEdit">返回</button>
+    <button class="btn" id="btnDelChar" style="margin-left:auto;">删除</button>
+  </div>
+</div>
+
+<div id="settingsCard" class="card hidden">
+  <h2>设置</h2>
+  <label>API 平台</label>
+  <select id="apiPlatform" style="width:100%; background:#0d1117; border:1px solid #30363d; border-radius:6px; color:#e6edf3; padding:10px 12px; font-size:15px; margin-bottom:14px;">
+    <option value="deepseek">DeepSeek（默认）</option>
+    <option value="openai">OpenAI</option>
+    <option value="siliconflow">硅基流动</option>
+    <option value="moonshot">Kimi（月之暗面）</option>
+    <option value="zhipu">智谱 GLM</option>
+    <option value="doubao">豆包（火山方舟）</option>
+    <option value="custom">自定义</option>
+  </select>
+  <label>接口地址（chat/completions 地址，可省略结尾）</label>
+  <input type="text" id="inpBaseUrl" placeholder="https://api.deepseek.com">
+  <label style="margin-top:12px;">模型名</label>
+  <input type="text" id="inpModel" placeholder="deepseek-v4-flash">
+  <label style="margin-top:12px;">API Key</label>
+  <input type="password" id="inpKey" placeholder="sk-xxxxxxxx">
+  <button class="btn primary" id="btnSaveKey">保存设置</button>
+  <div id="keyStatus" class="status" style="margin-top:12px;"></div>
+  <hr style="border:none;border-top:1px solid #21262d;margin:20px 0;">
+  <h2 style="margin-bottom:8px;">全局设定</h2>
+  <div style="font-size:13px;color:#8b949e;margin-bottom:14px;">保存到本机浏览器，所有新开的剧情自动生效；在存档读取页面可随时回来改。</div>
+  <label>文风偏好</label>
+  <select id="gStyle" style="width:100%; background:#0d1117; border:1px solid #30363d; border-radius:6px; color:#e6edf3; padding:10px 12px; font-size:15px; margin-bottom:16px;">
+    <option value="none">不指定（保持现状）</option>
+    <option value="artistic">偏文艺／细腻</option>
+    <option value="concise">简洁干脆</option>
+    <option value="daily">日常口语化</option>
+    <option value="ancient">古风／典雅</option>
+    <option value="tense">紧张快节奏</option>
+  </select>
+  <label>去 AI 味强度（减少模板腔、套话、排比堆砌）</label>
+  <select id="inpUnAI" style="width:100%; background:#0d1117; border:1px solid #30363d; border-radius:6px; color:#e6edf3; padding:10px 12px; font-size:15px; margin-bottom:6px;">
+    <option value="none">关（默认）</option>
+    <option value="mild">温和（少用模板词）</option>
+    <option value="strong" selected>强（连套路句式也避免）</option>
+  </select>
+  <div style="font-size:12px;color:#8b949e;margin-bottom:14px;">强档会禁止「仿佛、终于、不禁、嘴角勾起」「微微一愣」等套话与空洞排比，强制口语化与动作化。</div>
+  <div style="display:flex; gap:8px;">
+    <button class="btn primary" id="btnSaveGlobal">保存全局设定</button>
+    <button class="btn" id="btnBackSettings">返回</button>
+  </div>
+  <div id="globalStatus" class="status" style="margin-top:12px;"></div>
+</div>
+
+<div id="menuCard" class="card hidden">
+  <h2>读取存档</h2>
+  <div style="font-size:12px;color:#8b949e;margin-bottom:12px;">存档保存在本机浏览器，最多 3 档，最旧档满额自动清理；每档可删除或导出。</div>
+  <div class="saves-list" id="savesList"></div>
+  <div style="margin-top:18px;border-top:1px solid #21262d;padding-top:14px;">
+    <label>导入存档（粘贴导出的 JSON）</label>
+    <textarea id="inpImportSave" rows="3" placeholder="把「导出」得到的 JSON 内容粘贴到这里，点导入即可恢复为一档新存档"></textarea>
+    <button class="btn primary" id="btnImportSave">导入存档</button>
+  </div>
+  <div style="margin-top:14px;">
+    <button class="btn" id="btnBackMenu">返回</button>
+  </div>
+</div>
+
+<div id="reviewCard" class="card hidden">
+  <h2>剧情回顾</h2>
+  <div style="font-size:13px; color:#8b949e; margin-bottom:10px;">记录影响故事走向的关键剧情点，AI 失忆时它会参考这</div>
+  <div style="display:flex; gap:8px; margin-bottom:14px;">
+    <input type="text" id="inpReview" placeholder="例如：我在灯塔顶拿到了父亲留下的笔记" style="flex:1; background:#0d1117; border:1px solid #30363d; border-radius:6px; color:#e6edf3; padding:10px 12px; font-size:14px;">
+    <button class="btn primary" id="btnAddReview">记录</button>
+  </div>
+  <div class="saves-list" id="reviewList"></div>
+  <div style="margin-top:14px; display:flex; gap:8px;">
+    <button class="btn" id="btnBackReview">返回</button>
+  </div>
+</div>
+
+<div id="historyCard" class="card hidden" style="max-width:720px;">
+  <h2>历史剧情</h2>
+  <div style="font-size:13px; color:#8b949e; margin-bottom:12px;">这里展示本轮故事从头到现在的全部剧情。历史越长请用浏览器翻页查看。</div>
+  <div id="historyList" style="font-size:15px; line-height:1.9; color:#e6edf3; white-space:pre-wrap;"></div>
+  <button class="btn" id="btnBackHistory" style="margin-top:16px;">返回</button>
+</div>
+
+<div id="charCardPanel" class="card hidden">
+  <h2>男主档案</h2>
+  <div id="charCardInfo"></div>
+  <button class="btn" id="btnBackCharCard" style="margin-top:14px;">返回</button>
+</div>
+
+<script src="app.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+
+let state = null;
+let allChars = [];
+let allPresets = [];
+let allWorldPresets = [];
+let editingCharId = null;
+let draftMysteries = [];
+let globalStyle = 'none';
+let globalUnAI = 'strong';
+let lastGenSnapshot = null;
+const HISTORY_LIMIT = 3000;
+const MEMORY_LIMIT = 6;
+
+function show(el) { el.classList.remove('hidden'); }
+function hide(el) { el.classList.add('hidden'); }
+
+function goBack() {
+  if (state) view('game');
+  else { loadChars(() => refreshSetupChars()); view('setup'); }
+}
+
+function newGame() {
+  if (state && state.history && state.history.length > 1 && !confirm('开新故事会丢掉当前未存档的进度，确定先回开始界面吗？')) return;
+  state = null;
+  lastGenSnapshot = null;
+  draftMysteries = [];
+  $('inpMystery').value = '尚未抽取';
+  loadChars(() => refreshSetupChars());
+  view('setup');
+}
+
+function view(name) {
+  const views = { game: 'gameView', setup: 'setupCard', settings: 'settingsCard', menu: 'menuCard', chars: 'charsCard', charEdit: 'charEditCard', review: 'reviewCard', charCard: 'charCardPanel', history: 'historyCard' };
+  Object.entries(views).forEach(([k, id]) => {
+    if (k === name) show($(id)); else hide($(id));
+  });
+  if (name === 'game') show($('toolbar')); else hide($('toolbar'));
+  const side = $('peopleSide');
+  if (side) {
+    if (name === 'game') { side.classList.remove('hidden'); renderPeopleSide(); }
+    else side.classList.add('hidden');
+  }
+}
+
+function memoryText() {
+  if (!state) return '';
+  return (state.memories || []).slice(-MEMORY_LIMIT).map(m => m.text).join(' | ');
+}
+
+function sendChat() {
+  if (!state || !state.history.length) return;
+  lastGenSnapshot = JSON.parse(JSON.stringify(state));
+  setBusy(true);
+  const mem = memoryText();
+  const pastAll = state.history.join('\n');
+  const past = pastAll.length > HISTORY_LIMIT ? '（开头的剧情已折叠，以下是从中段开始的记录）\n' + pastAll.slice(-HISTORY_LIMIT) : pastAll;
+  const chars = state.characters || [];
+  const sums = state.summaries || [];
+  localChat({
+    world: state.world,
+    story_type: state.story_type || '',
+    story_setting: state.story_setting || '',
+    main: state.main,
+    characters: chars,
+    memories: mem ? [mem] : [],
+    summaries: sums,
+    history: past,
+    mysteries: state.mysteries || [],
+    people: state.people || [],
+    god: state.god || '',
+    emotion_stage: state.emotion_stage || ''
+  })
+  .then(data => {
+    if (data.error) {
+      if (data.error === 'NO_KEY') { alert('还没有 API Key，请先到设置里填写。'); view('settings'); }
+      else alert('出错了：' + data.error);
+      setBusy(false);
+      return;
+    }
+    if (!data.story || !String(data.story).trim()) {
+      alert('这次剧情生成失败了，请再选一次。');
+      setBusy(false);
+      return;
+    }
+    state.story = data.story;
+    state.time = data.time || '';
+    state.place = data.place || '';
+    state.summaries = state.summaries || [];
+    if (data.summary && data.summary.trim()) state.summaries.push(data.summary.trim());
+    if (state.summaries.length > 8) state.summaries.splice(0, state.summaries.length - 8);
+    state.choices = data.choices || [];
+    state.history.push(data.story);
+    if (data.people && data.people.length) mergePeople(data.people);
+    if (data.emotion_stage) state.emotion_stage = data.emotion_stage;
+    if (data.emotions && data.emotions.length) updateMysteryEmotions(data.emotions);
+    unlockMystery({ story: data.story, people: data.people || [] });
+    render();
+    setBusy(false);
+  })
+  .catch(err => { alert('网络错误：' + err.message); setBusy(false); });
+}
+
+function makeChoice(text) {
+  const choice = text.trim();
+  if (!choice) return;
+  state.history.push('我选择：' + choice);
+  state.memories.push({ text: '我选择了「' + choice + '」' });
+  if (state.memories.length > MEMORY_LIMIT) state.memories.splice(0, state.memories.length - MEMORY_LIMIT);
+  state.choices = [];
+  state.story = '';
+  $('inpCustom').value = '';
+  render();
+  sendChat();
+}
+
+function rewriteChapter() {
+  if (!state || !lastGenSnapshot) return;
+  const g = $('godStatus');
+  if (g) g.textContent = '';
+  state = lastGenSnapshot;
+  lastGenSnapshot = null;
+  state.choices = [];
+  state.story = '';
+  render();
+  sendChat();
+}
+
+function buildRewriteSnapshot(st) {
+  const s = JSON.parse(JSON.stringify(st));
+  if (!s) return null;
+  const curStory = String(s.story || '').trim();
+  if (curStory && s.history && s.history.length) {
+    const last = String(s.history[s.history.length - 1] || '').trim();
+    if (last === curStory) s.history.pop();
+  }
+  if (curStory && s.summaries && s.summaries.length) s.summaries.pop();
+  s.story = '';
+  s.choices = [];
+  return s;
+}
+
+function choose(idx) {
+  const choice = state.choices[idx];
+  if (!choice) return;
+  makeChoice(choice);
+}
+
+function doCustomChoice() {
+  const text = $('inpCustom').value;
+  if (!text.trim()) { alert('请输入你想做的行动。'); return; }
+  makeChoice(text);
+}
+
+function renderStory(story) {
+  const box = $('storyText');
+  if (!story) { box.textContent = '（写一点……）'; return; }
+  const storyText = String(story);
+  box.innerHTML = '';
+  const chunks = storyText.split(/\n{2,}/);
+  let paras;
+  if (chunks.length <= 1 && storyText.indexOf('\n') !== -1) {
+    const raw = storyText.split('\n').map(l => l.trim()).filter(Boolean);
+    paras = [];
+    for (let i = 0; i < raw.length;) {
+      if (parseMsgLine(raw[i])) {
+        const group = [];
+        while (i < raw.length && parseMsgLine(raw[i])) { group.push(raw[i]); i++; }
+        paras.push(group);
+      } else {
+        paras.push([raw[i]]);
+        i++;
+      }
+    }
+  } else {
+    paras = chunks.filter(p => p.trim()).map(p => p.split('\n').map(l => l.trim()).filter(Boolean));
+  }
+  paras.forEach(p => {
+    const lines = p;
+    if (!lines.length) return;
+    const msgs = [];
+    const flushMsgs = () => {
+      if (msgs.length) { box.appendChild(buildMsg(msgs)); msgs.length = 0; }
+    };
+    const para = document.createElement('div');
+    para.className = 'para';
+    lines.forEach(t => {
+      const parsed = parseMsgLine(t);
+      if (parsed) msgs.push(parsed);
+      else {
+        flushMsgs();
+        para.appendChild(buildStoryLine(t));
+      }
+    });
+    flushMsgs();
+    if (para.childNodes.length) box.appendChild(para);
+  });
+}
+
+function buildStoryLine(t) {
+  const startsQuote = /^[「『“"]/.test(t);
+  const re = /「[^」]*」|『[^』]*』|“[^”]*”|"[^"]*"/g;
+  const div = document.createElement('div');
+  let m, last = 0, any = false;
+  const segs = [];
+  while ((m = re.exec(t)) !== null) {
+    if (m.index > last) segs.push({ text: t.slice(last, m.index), dlg: false });
+    segs.push({ text: m[0], dlg: true });
+    any = true;
+    last = m.index + m[0].length;
+  }
+  if (last < t.length) segs.push({ text: t.slice(last), dlg: false });
+  if (!any) {
+    div.className = startsQuote ? 'dialogue' : 'line';
+    div.textContent = t;
+    return div;
+  }
+  div.className = 'line';
+  segs.forEach(s => {
+    const span = document.createElement('span');
+    span.textContent = s.text;
+    if (s.dlg) span.className = 'dlg-inline';
+    div.appendChild(span);
+  });
+  return div;
+}
+
+function parseMsgLine(t) {
+  // 格式：①【微信】发送者：内容  ②微信：发送者：内容
+  let app = null, rest = null;
+  let m = t.match(/^[\[【]\s*(微信|短信|QQ|电话|手机)\s*[\]】]\s*([\s\S]*)$/i);
+  if (m) { app = m[1]; rest = m[2].trim(); }
+  else {
+    m = t.match(/^(微信|短信|QQ|电话|手机)\s*[：:]\s*([\s\S]*)$/i);
+    if (m) { app = m[1]; rest = m[2].trim(); }
+  }
+  if (!app || !rest) return null;
+  const idx = rest.indexOf('：');
+  const idx2 = rest.indexOf(':');
+  const sep = idx !== -1 ? idx : idx2;
+  const sender = sep !== -1 ? rest.slice(0, sep).trim() : '';
+  const content = sep !== -1 ? rest.slice(sep + 1).trim() : rest.trim();
+  if (!content) return null;
+  return { app, sender, content };
+}
+
+function buildMsg(msgs) {
+  const wrap = document.createElement('div');
+  wrap.className = 'msg-app';
+  const title = document.createElement('div');
+  title.className = 'msg-app-title';
+  title.textContent = '【' + (msgs[0].app || '消息') + '】';
+  wrap.appendChild(title);
+  msgs.forEach(m => {
+    const mine = m.sender === '我' || (state && m.sender === (state.name || ''));
+    const row = document.createElement('div');
+    row.className = 'msg-row ' + (mine ? 'mine' : 'their');
+    const col = document.createElement('div');
+    if (m.sender) {
+      const who = document.createElement('div');
+      who.className = 'msg-sender';
+      who.textContent = m.sender;
+      col.appendChild(who);
+    }
+    const bub = document.createElement('div');
+    bub.className = 'msg-bubble';
+    bub.textContent = m.content;
+    col.appendChild(bub);
+    row.appendChild(col);
+    wrap.appendChild(row);
+  });
+  return wrap;
+}
+
+function render() {
+  if (!state) return;
+  renderStory(state.story);
+  if (state.mysteries && state.mysteries.length) {
+    $('btnCharCard').textContent = '男主档案（' + state.mysteries.length + '位）';
+  }
+  const loc = [];
+  if (state.time) loc.push('时间：' + state.time);
+  if (state.place) loc.push('地点：' + state.place);
+  const locEl = $('locLine');
+  if (loc.length) {
+    locEl.innerHTML = loc.join('　｜　');
+    locEl.classList.remove('hidden');
+  } else {
+    locEl.classList.add('hidden');
+  }
+  const box = $('choicesBox');
+  box.innerHTML = '';
+  (state.choices || []).forEach((c, i) => {
+    const b = document.createElement('button');
+    b.className = 'choice';
+    b.textContent = c;
+    b.onclick = () => choose(i);
+    box.appendChild(b);
+  });
+  const rr = $('rewriteRow');
+  if (rr) rr.classList.toggle('hidden', !state.story);
+  $('customBox').classList.toggle('hidden', !state.story);
+  $('godBox').classList.toggle('hidden', !state.story);
+  const gs = $('godStatus');
+  if (state.god && state.god.trim()) {
+    gs.textContent = '当前生效指令：' + state.god;
+    gs.style.color = '#58a6ff';
+  } else {
+    gs.textContent = '';
+  }
+}
+
+function applyGod() {
+  if (!state) return;
+  const t = $('inpGod').value.trim();
+  if (!t) { alert('请先写一条指令。'); return; }
+  state.god = t;
+  $('inpGod').value = '';
+  $('godStatus').textContent = '指令已生效：' + t;
+  $('godStatus').style.color = '#58a6ff';
+  state.choices = [];
+  state.story = '';
+  render();
+  sendChat();
+}
+
+function clearGod() {
+  if (!state) return;
+  if (state.god) {
+    state.god = '';
+    $('godStatus').textContent = '指令已清空，回到正常节奏。';
+    $('godStatus').style.color = '#8b949e';
+  }
+  $('inpGod').value = '';
+}
+
+const GOD_PRESETS = {
+  love: '本段推进感情线：让我和出场的男主之间发生一次明确、可感知的情感升温（肢体靠近、暧昧互动、交心对话等），写得具体细腻、有画面；可推进到下一感情阶段，但不跳级、不一步到位，符合两人当前关系进度。',
+  plot: '本段推进主线剧情：安排一个关键事件、新线索或冲突，让故事向前推进一大步，不要停在日常琐碎或原地打转；事件要有铺垫、合乎逻辑。',
+  time: '时间快进：跳过无关紧要的日常，直接推进到' + (2 + Math.floor(Math.random() * 5)) + '天后的一个重要场景或关键节点，并把这段时间内发生的必要变化交代清楚，保证和之前的剧情衔接自洽。',
+  event: '本段安排一个合理的随机事件或意外（偶遇、突发状况、神秘来信/来电、意外发现等），给剧情增加变数和张力，但事件要顺理成章、有起因铺垫，不能凭空强行制造冲突。',
+};
+
+function applyGodPreset(key) {
+  if (!state) return;
+  const text = GOD_PRESETS[key];
+  if (!text) return;
+  $('inpGod').value = text;
+  applyGod();
+}
+
+function setBusy(on) {
+  if (on) { $('statusLine').textContent = 'AI 正在写作'; show($('statusLine')); $('statusLine').classList.add('loading'); }
+  else { hide($('statusLine')); $('statusLine').classList.remove('loading'); }
+  const rr = $('rewriteRow');
+  if (rr) rr.classList.toggle('hidden', on || !(state && state.story));
+}
+
+function drawMystery() {
+  const count = parseInt($('inpMysteryCount').value || '0', 10);
+  if (count <= 0) { $('inpMystery').value = '已选择不抽神秘男主'; draftMysteries = []; return; }
+  const ms = mysteryDraws(count).map(m => ({ id: m.id, name: m.name, shadow: m.shadow || '', look: m.look, outer: m.outer, inner: m.inner, secret: m.secret, arc: m.arc || [], emotion: m.emotion || '', lv: 0 }));
+  draftMysteries = ms;
+  $('inpMystery').value = '神秘男主 ' + ms.length + ' 位：' + ms.map((m, i) => '第' + (i + 1) + '位——' + (m.shadow || '一个看不清的身影') + '（名字与真容待剧情解锁）').join('　');
+}
+
+function renderCharCard() {
+  const box = $('charCardInfo');
+  box.innerHTML = '';
+  const list = state && state.mysteries;
+  if (!list || !list.length) { box.innerHTML = '<div class="status">还没抽取神秘男主。</div>'; return; }
+  const miss = '<span style="color:#f0883e;">？？？</span>';
+  list.forEach((m, i) => {
+    const L = [
+      ['姓名', (m.lv >= 1 ? (m.name || '？？？') : miss)],
+      ['外貌', (m.lv >= 1 ? (m.look || miss) : (m.shadow || miss))],
+      ['表层性格', (m.lv >= 1 ? (m.outer || '？？？') : miss)],
+      ['深层性格', (m.lv >= 2 ? (m.inner || '？？？') : miss)],
+      ['完整了解', (m.lv >= 3 ? (m.secret || '？？？') : miss)],
+      ['感情进度', (m.emotion || '尚未心动')]
+    ];
+    const line = (k, v) => '<div style="margin-bottom:8px;"><b>' + k + '</b><br><div style="color:#c9d1d9;">' + v + '</div></div>';
+    const card = document.createElement('div');
+    card.style.cssText = 'border:1px solid #30363d;border-radius:8px;padding:14px;margin-bottom:14px;';
+    card.innerHTML = '<div style="font-weight:bold;color:#58a6ff;margin-bottom:8px;">男主 ' + (i + 1) + ' · 解锁 ' + m.lv + '/3</div>' + L.map(x => line(x[0], x[1])).join('');
+    box.appendChild(card);
+  });
+}
+
+function updateMysteryEmotions(emotions) {
+  if (!state || !state.mysteries || !state.mysteries.length) return;
+  const rank = { '心动': 1, '暧昧': 2, '定情': 3 };
+  (emotions || []).forEach(e => {
+    const n = String(e.name || '').trim();
+    if (!n) return;
+    const m = state.mysteries.find(x => String(x.name || '').trim() === n);
+    if (!m) return;
+    const cur = rank[m.emotion] || 0;
+    const nxt = rank[e.stage] || 0;
+    if (nxt > cur) m.emotion = e.stage;
+  });
+}
+
+function unlockMystery(data) {
+  if (!state || !state.mysteries) return;
+  const story = String((data && data.story) || '');
+  const peopleNames = (data && data.people || []).map(p => String(p.name || '').trim());
+  const appeared = [];
+  state.mysteries.forEach(m => {
+    if (m.lv >= 3) return;
+    const inPeople = !!m.name && peopleNames.indexOf(m.name) !== -1;
+    const inStory = !!(m.name && story.indexOf(m.name) !== -1);
+    if (inPeople || inStory) appeared.push(m);
+  });
+  const note = $('unlockNote');
+  if (!appeared.length) { if (note) note.classList.add('hidden'); return; }
+  const labels = ['发布了表层性格', '发布了深层性格', '彻底敞开了心扉'];
+  const msgs = appeared.map(m => {
+    m.lv += 1;
+    return (m.name || '神秘男主') + '「' + labels[m.lv - 1] + '」';
+  });
+  if (note) {
+    note.textContent = '★ 神秘男主解锁：' + msgs.join('　');
+    note.classList.remove('hidden');
+  }
+  renderPeopleSide();
+}
+
+function mergePeople(news) {
+  state.people = state.people || [];
+  const samePerson = (a, b) => a === b || (a.length >= 2 && b.length >= 2 && (a.includes(b) || b.includes(a)));
+  (news || []).forEach(n => {
+    const name = String(n.name || '').trim();
+    const tag = String(n.tag || '').trim();
+    const info = String(n.info || '').trim();
+    if (!name || tag === '路人' || !info) return;
+    const ex = state.people.find(p => samePerson(p.name, name));
+    if (ex) {
+      if (tag && !ex.tag) ex.tag = tag;
+      if (ex.info.indexOf(info) === -1) ex.info += '；' + info;
+    } else {
+      state.people.push({ name, tag, info });
+    }
+  });
+  const keptList = [];
+  state.people.forEach(p => {
+    const ex = keptList.find(q => samePerson(q.name, p.name));
+    if (ex) {
+      if (p.tag && !ex.tag) ex.tag = p.tag;
+      String(p.info || '').split(/；|;/).map(s => s.trim()).filter(Boolean).forEach(s => {
+        if (ex.info.indexOf(s) === -1) ex.info += (ex.info ? '；' : '') + s;
+      });
+    } else {
+      keptList.push(p);
+    }
+  });
+  state.people = keptList;
+  state.people.forEach(p => {
+    const segs = String(p.info || '').split(/；|;/).map(s => s.trim()).filter(Boolean);
+    if (segs.length > 3) {
+      p.info = [segs[0]].concat(segs.slice(-2)).join('；');
+    }
+  });
+  state.people = state.people.slice(-15);
+  renderPeopleSide();
+}
+
+function renderHistory() {
+  const box = $('historyList');
+  if (!box) return;
+  const list = (state && state.history) || [];
+  box.innerHTML = '';
+  if (!list.length) { box.innerHTML = '<div class="status">还没有剧情。</div>'; return; }
+  list.forEach(h => {
+    const div = document.createElement('div');
+    div.style.cssText = 'margin-bottom:18px; padding-bottom:18px; border-bottom:1px solid #21262d; white-space:pre-wrap;';
+    if (h.startsWith('我选择：')) {
+      div.style.color = '#58a6ff';
+      div.style.fontWeight = 'bold';
+      div.textContent = '▶ ' + h;
+    } else {
+      div.textContent = h;
+    }
+    box.appendChild(div);
+  });
+}
+
+function renderPeopleSide() {
+  const box = $('peopleSideList');
+  if (!box) return;
+  box.innerHTML = '';
+  const list = (state && state.people) || [];
+  if (!list.length) {
+    box.innerHTML = '<div class="status">剧情中遇到的人物会出现在这里，信息随剧情逐渐丰富。</div>';
+    return;
+  }
+  list.forEach(p => {
+    const it = document.createElement('div');
+    it.className = 'people-card';
+    const head = document.createElement('div');
+    head.className = 'people-head';
+    head.textContent = (p.tag ? '[' + p.tag + '] ' : '') + p.name;
+    const info = document.createElement('div');
+    info.className = 'people-info';
+    let raw = (p.info || '（熟悉中……）').replace(/\s+/g, ' ').trim();
+    const segs = raw.split(/；|;/).map(s => s.trim()).filter(Boolean);
+    if (!segs.length) segs.push('（熟悉中……）');
+    segs.forEach(seg => {
+      const ln = document.createElement('p');
+      ln.textContent = seg;
+      info.appendChild(ln);
+    });
+    info.classList.add('hidden');
+    head.onclick = () => info.classList.toggle('hidden');
+    it.appendChild(head);
+    it.appendChild(info);
+    box.appendChild(it);
+  });
+}
+
+function addReview() {
+  const text = $('inpReview').value.trim();
+  if (!text) { alert('请填写剧情要点。'); return; }
+  if (!state) state = { summaries: [] };
+  state.summaries = state.summaries || [];
+  state.summaries.push(text);
+  $('inpReview').value = '';
+  renderReview();
+}
+
+function delReview(idx) {
+  if (!state || !state.summaries) return;
+  state.summaries.splice(idx, 1);
+  renderReview();
+}
+
+function renderReview() {
+  const list = $('reviewList');
+  list.innerHTML = '';
+  if (!state || !state.summaries || !state.summaries.length) {
+    list.innerHTML = '<div class="status">还没记录剧情要点。哪个剧情点影响走向，就点「记录」记一笔。</div>';
+    return;
+  }
+  state.summaries.forEach((s, i) => {
+    const it = document.createElement('div');
+    it.className = 'save-item';
+    it.textContent = (i + 1) + '. ' + s;
+    const del = document.createElement('button');
+    del.className = 'btn';
+    del.textContent = '删';
+    del.style.marginLeft = 'auto';
+    del.onclick = e => { e.stopPropagation(); delReview(i); };
+    it.style.display = 'flex';
+    it.style.alignItems = 'center';
+    it.appendChild(del);
+    list.appendChild(it);
+  });
+}
+
+function refreshCharList() {
+  const list = $('charsList');
+  list.innerHTML = '';
+  if (!allChars.length) { list.innerHTML = '<div class="status">还没有角色，点「新建角色」添加</div>'; return; }
+  allChars.forEach(c => {
+    const it = document.createElement('div');
+    it.className = 'save-item';
+    it.textContent = (c.role ? '[' + c.role + '] ' : '') + (c.name || '未命名') + (c.look ? ' · ' + c.look.slice(0, 30) : '');
+    it.onclick = () => openCharEdit(c.id);
+    list.appendChild(it);
+  });
+}
+
+function loadChars(cb) {
+  allChars = JSON.parse(localStorage.getItem('wenyou_chars') || '[]');
+  if (cb) cb();
+}
+
+function refreshSetupChars() {
+  const box = $('inpChars');
+  box.innerHTML = '';
+  if (!allChars.length) { box.innerHTML = '<div class="status">（角色库为空，可先去「角色」页添加）</div>'; return; }
+  allChars.forEach(c => {
+    const it = document.createElement('div');
+    it.className = 'save-item';
+    it.textContent = (c.role ? '[' + c.role + '] ' : '') + (c.name || '未命名') + (c.look ? ' · ' + c.look.slice(0, 30) : '');
+    it.onclick = () => { it.classList.toggle('selected'); };
+    it.dataset.id = c.id;
+    box.appendChild(it);
+  });
+  const sel = $('inpMainChar');
+  const cur = sel.value;
+  sel.innerHTML = '';
+  const opt0 = document.createElement('option');
+  opt0.value = '';
+  opt0.textContent = '无名者（不指定）';
+  sel.appendChild(opt0);
+  allChars.forEach(c => {
+    const it = document.createElement('option');
+    it.value = c.id;
+    it.textContent = (c.role ? '[' + c.role + '] ' : '') + (c.name || '未命名');
+    sel.appendChild(it);
+  });
+  if (cur) sel.value = cur;
+}
+
+function selectedCharIds() {
+  return Array.from($('inpChars').querySelectorAll('.selected')).map(el => el.dataset.id);
+}
+
+function loadPresets(cb) {
+  allPresets = JSON.parse(localStorage.getItem('wenyou_presets') || '[]');
+  if (cb) cb();
+}
+
+function loadWorldPresets(cb) {
+  allWorldPresets = JSON.parse(localStorage.getItem('wenyou_world_presets') || '[]');
+  if (cb) cb();
+}
+
+function refreshWorldPresetSelect() {
+  const sel = $('inpWorldPreset');
+  const cur = sel.value;
+  sel.innerHTML = '';
+  const opt0 = document.createElement('option');
+  opt0.value = '';
+  opt0.textContent = '（无）';
+  sel.appendChild(opt0);
+  allWorldPresets.forEach(p => {
+    const it = document.createElement('option');
+    it.value = p.id;
+    it.textContent = p.name || ('预设' + p.id);
+    sel.appendChild(it);
+  });
+  if (cur) sel.value = cur;
+}
+
+function applyWorldPreset() {
+  const id = $('inpWorldPreset').value;
+  if (!id) return;
+  const p = allWorldPresets.find(x => String(x.id) === String(id));
+  if (!p) return;
+  $('inpWorld').value = p.world || '';
+}
+
+function saveCurrentWorldAsPreset() {
+  const world = $('inpWorld').value.trim();
+  if (!world) { alert('请先填写世界观/故事背景再保存。'); return; }
+  const name = prompt('给这个世界观预设起个名字：', '世界背景');
+  if (!name) return;
+  const id = saveGeneric('wenyou_world_presets', { name, world }, undefined);
+  loadWorldPresets(() => refreshWorldPresetSelect());
+  alert('已保存');
+}
+
+function deleteWorldPreset() {
+  const id = $('inpWorldPreset').value;
+  if (!id) return;
+  if (!confirm('确定删除这个世界观预设吗？')) return;
+  deleteGenericList('wenyou_world_presets', id);
+  loadWorldPresets(() => refreshWorldPresetSelect());
+}
+
+function refreshPresetSelect() {
+  const sel = $('inpPreset');
+  const cur = sel.value;
+  sel.innerHTML = '';
+  const opt0 = document.createElement('option');
+  opt0.value = '';
+  opt0.textContent = '（无）';
+  sel.appendChild(opt0);
+  allPresets.forEach(p => {
+    const it = document.createElement('option');
+    it.value = p.id;
+    it.textContent = p.name || ('预设' + p.id);
+    sel.appendChild(it);
+  });
+  if (cur) sel.value = cur;
+}
+
+function applyPreset() {
+  const id = $('inpPreset').value;
+  if (!id) return;
+  const p = allPresets.find(x => String(x.id) === String(id));
+  if (!p) return;
+  $('inpType').value = p.type || '';
+  $('inpSetting').value = p.setting || '';
+}
+
+function saveCurrentAsPreset() {
+  const name = prompt('给这个预设起个名字：', '');
+  if (!name) return false;
+  const preset = { name, type: $('inpType').value, setting: $('inpSetting').value };
+  saveGeneric('wenyou_presets', preset, undefined);
+  loadPresets(() => refreshPresetSelect());
+}
+
+function deletePreset() {
+  const id = $('inpPreset').value;
+  if (!id) return;
+  if (!confirm('确定删除这个预设吗？')) return;
+  deleteGenericList('wenyou_presets', id);
+  loadPresets(() => refreshPresetSelect());
+}
+
+function openCharEdit(id) {
+  editingCharId = id || null;
+  const c = id ? allChars.find(x => x.id === id) : null;
+  $('ceName').value = c ? c.name || '' : '';
+  $('ceRole').value = c ? c.role || '其他' : '主角';
+  $('ceLook').value = c ? c.look || '' : '';
+  $('cePersonality').value = c ? c.personality || '' : '';
+  $('ceBackstory').value = c ? c.backstory || '' : '';
+  $('ceSpeak').value = c ? c.speak_style || '' : '';
+  $('charEditTitle').textContent = id ? '编辑角色' : '新建角色';
+  $('btnDelChar').classList.toggle('hidden', !id);
+  view('charEdit');
+}
+
+function saveCharForm() {
+  const character = {
+    id: editingCharId,
+    name: $('ceName').value.trim(),
+    role: $('ceRole').value,
+    look: $('ceLook').value.trim(),
+    personality: $('cePersonality').value.trim(),
+    backstory: $('ceBackstory').value.trim(),
+    speak_style: $('ceSpeak').value.trim()
+  };
+  if (!character.name) { alert('名字不能为空'); return; }
+  saveGeneric('wenyou_chars', character, editingCharId);
+  loadChars(() => { refreshCharList(); view('chars'); });
+}
+
+function deleteChar() {
+  if (editingCharId == null) return;
+  deleteGenericList('wenyou_chars', editingCharId);
+  loadChars(() => { refreshCharList(); view('chars'); });
+}
+
+function genCharFromBook() {
+  const work = $('ceWork').value.trim();
+  const name = $('ceCharName').value.trim();
+  if (!work || !name) { alert('请填写作品名和角色名'); return; }
+  const btn = $('btnGenChar');
+  const oldText = btn.textContent;
+  btn.textContent = '生成中…';
+  btn.disabled = true;
+  genCharacter(work, name).then(d => {
+      if (d.found === false) {
+        alert('没搜到《' + work + '》的「' + name + '」，可能是太冷门或我知识有限。你可以自己手动填写这个人设。');
+        if (!$('ceName').value.trim()) $('ceName').value = name;
+      } else if (d.found) {
+        $('ceName').value = d.look ? name : name;
+        $('ceLook').value = d.look || '';
+        $('cePersonality').value = d.personality || '';
+        $('ceBackstory').value = d.backstory || '';
+        $('ceSpeak').value = d.speak_style || '';
+        alert('已按小说设定生成，你可以再修改后保存。');
+      }
+    })
+    .catch(e => {
+      if (e && e.message === 'NO_KEY') { alert('还没有 API Key，请先到设置里填写。'); view('settings'); }
+      else alert('生成失败：' + (e && e.message ? e.message : '未知错误'));
+    })
+    .finally(() => { btn.textContent = oldText; btn.disabled = false; });
+}
+
+function startNewGame() {
+  const world = $('inpWorld').value.trim();
+  if (!world) { alert('请填写世界观。'); return; }
+  const mainVal = $('inpMainChar').value;
+  const mainChar = mainVal ? allChars.find(c => String(c.id) === String(mainVal)) : null;
+  const name = mainChar ? mainChar.name : '无名者';
+  let chars = allChars.filter(c => selectedCharIds().indexOf(String(c.id)) !== -1);
+  if (mainChar && chars.indexOf(mainChar) !== -1) chars = chars.filter(c => c !== mainChar);
+  const hasMale = chars.some(c => /男主|主角/.test(c.role || ''));
+  const want = parseInt($('inpMysteryCount').value || '0', 10);
+  let mysteries = [];
+  const run = () => {
+    state = {
+      name, world, main: mainChar, characters: chars,
+      story_type: $('inpType').value,
+      story_setting: $('inpSetting').value,
+      story: '', choices: [], memories: [],
+      mysteries, people: [],
+      emotion_stage: '',
+      history: ['（故事开始）我是 ' + name + '。' + world]
+    };
+    state.people = chars.map(c => ({ name: c.name || '未命名', tag: c.role || '', info: [c.look, c.personality].filter(Boolean).join('；') || '（初见，尚不熟悉）' }));
+    lastGenSnapshot = null;
+    view('game');
+    render();
+    renderPeopleSide();
+    sendChat();
+  };
+  if (want > 0 && !hasMale) {
+    mysteries = mysteryDraws(want).map(m => ({ id: m.id, name: m.name, shadow: m.shadow || '', look: m.look, outer: m.outer, inner: m.inner, secret: m.secret, arc: m.arc || [], emotion: m.emotion || '', lv: 0 }));
+    run();
+  } else {
+    run();
+  }
+}
+
+function saveId() {
+  const d = new Date();
+  const p = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '-' + p(d.getHours()) + '-' + p(d.getMinutes()) + '-' + p(d.getSeconds());
+}
+
+function fmtSaveId(id) {
+  const m = String(id || '').match(/^(\d{4})-(\d{2})-(\d{2})-(\d{2})-(\d{2})-(\d{2})$/);
+  if (m) return m[1] + '年' + m[2] + '月' + m[3] + '日 ' + m[4] + ':' + m[5] + ':' + m[6];
+  return id;
+}
+
+function saveGame() {
+  if (!state) return;
+  const id = saveId();
+  try {
+    const saves = lsRead('wenyou_saves', {});
+    saves[id] = state;
+    const all = Object.keys(saves).sort();
+    while (all.length > 3) { delete saves[all.shift()]; }
+    lsWrite('wenyou_saves', saves);
+    const cnt = Object.keys(saves).length;
+    alert(cnt >= 3 ? '已存档（已达 3 档上限，最旧的已被清理）：' + fmtSaveId(id) : '已存档：' + fmtSaveId(id));
+  } catch (e) { alert('存档失败：' + e.message); }
+}
+
+function loadSaves() {
+  const list = $('savesList');
+  list.innerHTML = '';
+  const saves = lsRead('wenyou_saves', {});
+  const ids = Object.keys(saves).sort().reverse();
+  ids.forEach(id => {
+    const it = document.createElement('div');
+    it.className = 'save-item';
+    it.textContent = fmtSaveId(id);
+    const del = document.createElement('button');
+    del.className = 'btn';
+    del.textContent = '删除';
+    del.onclick = e => { e.stopPropagation(); deleteSave(id); };
+    const exp = document.createElement('button');
+    exp.className = 'btn';
+    exp.textContent = '导出';
+    exp.onclick = e => { e.stopPropagation(); exportSave(id); };
+    const lbl = document.createElement('div');
+    lbl.style.flex = '1';
+    lbl.textContent = id;
+    it.style.display = 'flex';
+    it.style.alignItems = 'center';
+    it.style.gap = '8px';
+    it.onclick = () => loadSave(id);
+    it.appendChild(lbl);
+    it.appendChild(exp);
+    it.appendChild(del);
+    list.appendChild(it);
+  });
+  if (!ids.length) list.innerHTML = '<div class="status">暂无存档</div>';
+}
+
+function deleteSave(id) {
+  if (!confirm('确定删除这档存档吗？')) return;
+  const saves = lsRead('wenyou_saves', {});
+  delete saves[id];
+  lsWrite('wenyou_saves', saves);
+  loadSaves();
+}
+
+function exportSave(id) {
+  const saves = lsRead('wenyou_saves', {});
+  const st = saves[id];
+  if (!st) { alert('存档不存在'); return; }
+  const blob = new Blob([JSON.stringify(st, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'wenyou-save-' + id + '.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function importSave() {
+  const raw = $('inpImportSave').value.trim();
+  if (!raw) { alert('请粘贴存档 JSON'); return; }
+  let st = null;
+  try {
+    st = JSON.parse(raw);
+  } catch (e) { alert('JSON 解析失败：' + e.message); return; }
+  if (!st || typeof st !== 'object' || !('history' in st)) {
+    alert('不是有效的文游存档（缺少 history 字段）');
+    return;
+  }
+  const id = saveId();
+  const saves = lsRead('wenyou_saves', {});
+  if (!saves[id]) saves[id] = {};
+  saves[id] = st;
+  lsWrite('wenyou_saves', saves);
+  $('inpImportSave').value = '';
+  loadSaves();
+  alert('已导入为存档：' + id);
+}
+
+function loadSave(id) {
+  const saves = lsRead('wenyou_saves', {});
+  const st = saves[id];
+  if (st) {
+    state = st;
+    if (!state.mysteries) {
+      if (state.mystery) state.mysteries = [state.mystery];
+      else state.mysteries = [];
+      delete state.mystery;
+    }
+    if (!state.people) state.people = [];
+    if (!state.god) state.god = '';
+    if (!state.emotion_stage) state.emotion_stage = '';
+    lastGenSnapshot = buildRewriteSnapshot(state);
+    view('game'); render();
+  }
+  else alert('读取失败');
+}
+
+function saveGlobal() {
+  globalStyle = $('gStyle').value || 'none';
+  globalUnAI = $('inpUnAI').value || 'none';
+  try {
+    localStorage.setItem('wenyou_style', globalStyle);
+    localStorage.setItem('wenyou_unai', globalUnAI);
+    $('globalStatus').textContent = '全局设定已保存到本机浏览器';
+  } catch (e) {
+    $('globalStatus').textContent = '保存失败：' + e.message;
+  }
+}
+
+function loadGlobal() {
+  try {
+    globalStyle = localStorage.getItem('wenyou_style') || 'none';
+    globalUnAI = localStorage.getItem('wenyou_unai') || 'none';
+  } catch (e) { globalStyle = 'none'; globalUnAI = 'none'; }
+  $('gStyle').value = globalStyle;
+  $('inpUnAI').value = globalUnAI;
+}
+
+const API_PRESETS = {
+  deepseek:   { base: 'https://api.deepseek.com', model: 'deepseek-v4-flash' },
+  openai:     { base: 'https://api.openai.com/v1', model: 'gpt-4o-mini' },
+  siliconflow:{ base: 'https://api.siliconflow.cn/v1', model: 'deepseek-ai/DeepSeek-V3' },
+  moonshot:   { base: 'https://api.moonshot.cn/v1', model: 'moonshot-v1-8k' },
+  zhipu:      { base: 'https://open.bigmodel.cn/api/paas/v4', model: 'glm-4-flash' },
+  doubao:     { base: 'https://ark.cn-beijing.volces.com/api/v3', model: 'doubao-1-5-pro-32k-250115' },
+  custom:     { base: '', model: '' },
+};
+
+function applyPlatformPreset() {
+  const p = API_PRESETS[$('apiPlatform').value];
+  if (!p) return;
+  if (p.base) $('inpBaseUrl').value = p.base;
+  if (p.model) $('inpModel').value = p.model;
+  if ($('apiPlatform').value === 'custom') { $('inpBaseUrl').value = ''; $('inpModel').value = ''; }
+}
+
+function saveApiSettings() {
+  try {
+    localStorage.setItem('wenyou_key', ($('inpKey').value || '').trim());
+    localStorage.setItem('wenyou_base', ($('inpBaseUrl').value || '').trim());
+    localStorage.setItem('wenyou_model', ($('inpModel').value || '').trim());
+    $('keyStatus').textContent = '设置已保存到本机';
+  } catch (e) { $('keyStatus').textContent = '保存失败：' + e.message; }
+}
+
+function loadApiSettings() {
+  $('apiPlatform').onchange = applyPlatformPreset;
+  const base = (localStorage.getItem('wenyou_base') || '').trim();
+  const model = (localStorage.getItem('wenyou_model') || '').trim();
+  if (base) $('inpBaseUrl').value = base;
+  else $('inpBaseUrl').value = API_PRESETS.deepseek.base;
+  if (model) $('inpModel').value = model;
+  else $('inpModel').value = API_PRESETS.deepseek.model;
+  let matched = 'custom';
+  for (const k in API_PRESETS) {
+    const p = API_PRESETS[k];
+    if (p.base && p.model && base.indexOf(p.base) === 0 && model === p.model) { matched = k; break; }
+  }
+  $('apiPlatform').value = matched;
+}
+
+function init() {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js?v=' + Date.now()).catch(() => {});
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      const bar = $('updateBar');
+      if (bar) bar.classList.remove('hidden');
+    });
+    $('btnReload').onclick = () => location.reload();
+  }
+  let deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    $('btnInstall').classList.remove('hidden');
+  });
+  $('btnInstall').onclick = async () => {
+    if (!deferredPrompt) { alert('手机浏览器点「分享/更多」→「添加到主屏幕」，或等浏览器自动弹出安装提示。'); return; }
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    $('btnInstall').classList.add('hidden');
+  };
+  window.addEventListener('appinstalled', () => { $('btnInstall').classList.add('hidden'); });
+  $('btnStart').onclick = startNewGame;
+  $('btnNewGame').onclick = newGame;
+  $('btnCustomGo').onclick = doCustomChoice;
+  $('btnRewrite').onclick = rewriteChapter;
+  $('inpCustom').addEventListener('keydown', e => { if (e.key === 'Enter') doCustomChoice(); });
+  $('btnGodSet').onclick = applyGod;
+  $('btnGodClear').onclick = clearGod;
+  document.querySelectorAll('.god-preset').forEach(b => { b.onclick = () => applyGodPreset(b.dataset.preset); });
+  $('btnSave').onclick = saveGame;
+  $('btnMenu').onclick = () => { loadSaves(); view('menu'); };
+  $('btnSettings').onclick = () => view('settings');
+  $('btnBackMenu').onclick = () => goBack();
+  $('btnImportSave').onclick = importSave;
+  $('btnBackSettings').onclick = () => goBack();
+  $('btnChars').onclick = () => { loadChars(() => { refreshCharList(); view('chars'); }); };
+  $('btnNewChar').onclick = () => openCharEdit(null);
+  $('btnBackChars').onclick = () => goBack();
+  $('btnSaveChar').onclick = saveCharForm;
+  $('btnBackCharEdit').onclick = () => { loadChars(() => { refreshCharList(); view('chars'); }); };
+  $('btnDelChar').onclick = deleteChar;
+  $('btnGenChar').onclick = genCharFromBook;
+  $('btnLoadPreset').onclick = applyPreset;
+  $('btnSavePreset').onclick = saveCurrentAsPreset;
+  $('btnDelPreset').onclick = deletePreset;
+  $('btnLoadWorldPreset').onclick = applyWorldPreset;
+  $('btnSaveWorldPreset').onclick = saveCurrentWorldAsPreset;
+  $('btnDelWorldPreset').onclick = deleteWorldPreset;
+  $('btnSaveKey').onclick = saveApiSettings;
+  $('btnSaveGlobal').onclick = saveGlobal;
+  $('btnReview').onclick = () => { renderReview(); view('review'); };
+  $('btnBackReview').onclick = () => goBack();
+  $('btnHistory').onclick = () => { renderHistory(); view('history'); };
+  $('btnBackHistory').onclick = () => goBack();
+  $('btnAddReview').onclick = addReview;
+  $('inpReview').addEventListener('keydown', e => { if (e.key === 'Enter') addReview(); });
+  $('btnDrawMystery').onclick = drawMystery;
+  $('btnCharCard').onclick = () => { renderCharCard(); view('charCard'); };
+  $('btnBackCharCard').onclick = () => goBack();
+  const hasKey = !!(localStorage.getItem('wenyou_key') || '').trim();
+  $('inpKey').value = localStorage.getItem('wenyou_key') || '';
+  $('keyStatus').textContent = hasKey ? '已配置 Key' : '';
+  loadApiSettings();
+  if (hasKey) view('setup');
+  else view('settings');
+  loadChars(() => refreshSetupChars());
+  loadPresets(() => refreshPresetSelect());
+  loadWorldPresets(() => refreshWorldPresetSelect());
+  loadGlobal();
+}
+
+init();
+</script>
+</body>
+</html>
