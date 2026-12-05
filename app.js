@@ -296,10 +296,49 @@ function buildPrompt(world, storyType, storySetting, main, characters, memories,
   return { system: sys, user: usr };
 }
 
+function isGemini() {
+  return (apiConfig().base || '').indexOf('generativelanguage') !== -1;
+}
+
+function callGemini(messages, jsonMode, o, key) {
+  const model = apiConfig().model || 'gemini-2.0-flash';
+  const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(key);
+  const contents = [];
+  let systemText = '';
+  messages.forEach(m => {
+    if (m.role === 'system') {
+      systemText = (systemText ? systemText + '\n\n' : '') + m.content;
+    } else {
+      const role = (m.role === 'assistant') ? 'model' : 'user';
+      contents.push({ role: role, parts: [{ text: m.content }] });
+    }
+  });
+  const generationConfig = {
+    temperature: o.temperature !== undefined ? o.temperature : 1.3,
+    maxOutputTokens: o.max_tokens !== undefined ? o.max_tokens : 2000,
+  };
+  if (jsonMode) generationConfig.responseMimeType = 'application/json';
+  const body = { contents: contents, generationConfig: generationConfig };
+  if (systemText) body.systemInstruction = { parts: [{ text: systemText }] };
+  return ORIGINAL_FETCH(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  }).then(resp => {
+    if (!resp.ok) return resp.text().then(t => Promise.reject(new Error('HTTP ' + resp.status + ': ' + (t || '').slice(0, 500))));
+    return resp.json();
+  }).then(data => {
+    const cand = data.candidates && data.candidates[0];
+    if (!cand || !cand.content || !cand.content.parts) return '';
+    return cand.content.parts.map(p => p.text || '').join('');
+  });
+}
+
 function callDeepseek(messages, jsonMode, opts) {
   const key = localStorage.getItem('wenyou_key') || '';
   if (!key.trim()) throw new Error('NO_KEY');
   const o = opts || {};
+  if (isGemini()) return callGemini(messages, jsonMode, o, key);
   const url = apiUrl();
   const body = {
     model: apiConfig().model,

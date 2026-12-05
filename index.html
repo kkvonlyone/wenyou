@@ -356,13 +356,14 @@
   <select id="apiPlatform" style="width:100%; background:#0d1117; border:1px solid #30363d; border-radius:6px; color:#e6edf3; padding:10px 12px; font-size:15px; margin-bottom:14px;">
     <option value="deepseek">DeepSeek（默认）</option>
     <option value="openai">OpenAI</option>
+    <option value="gemini">Gemini（谷歌·免费）</option>
     <option value="siliconflow">硅基流动</option>
     <option value="moonshot">Kimi（月之暗面）</option>
     <option value="zhipu">智谱 GLM</option>
     <option value="doubao">豆包（火山方舟）</option>
     <option value="custom">自定义</option>
   </select>
-  <label>接口地址（chat/completions 地址，可省略结尾）</label>
+  <label>接口地址（Gemini 会自动填官方地址，其余填 chat/completions 地址）</label>
   <input type="text" id="inpBaseUrl" placeholder="https://api.deepseek.com">
   <label style="margin-top:12px;">模型名</label>
   <input type="text" id="inpModel" placeholder="deepseek-v4-flash">
@@ -1386,6 +1387,7 @@ function loadGlobal() {
 const API_PRESETS = {
   deepseek:   { base: 'https://api.deepseek.com', model: 'deepseek-v4-flash' },
   openai:     { base: 'https://api.openai.com/v1', model: 'gpt-4o-mini' },
+  gemini:     { base: 'https://generativelanguage.googleapis.com/v1beta', model: 'gemini-2.0-flash' },
   siliconflow:{ base: 'https://api.siliconflow.cn/v1', model: 'deepseek-ai/DeepSeek-V3' },
   moonshot:   { base: 'https://api.moonshot.cn/v1', model: 'moonshot-v1-8k' },
   zhipu:      { base: 'https://open.bigmodel.cn/api/paas/v4', model: 'glm-4-flash' },
